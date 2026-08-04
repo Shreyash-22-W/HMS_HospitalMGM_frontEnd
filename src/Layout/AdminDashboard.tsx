@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Header from "../Components/Header/Header";
-import Sidebar from "../Doctor/Sidebar/Sidebar";
+import Sidebar from "../Components/Admin/Sidebar/Sidebar";
+// import Sidebar from "../Admin/Sidebar/Sidebar";
 
 const AdminDashboard = () => {
   return (

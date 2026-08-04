@@ -1,5 +1,6 @@
 import React from 'react'
-import Appointment from '../../../Patient/Appointment/Appointment'
+import Appointment from '../../Components/Patient/Appointment/Appointment'
+// import Appointment from '../../../Patient/Appointment/Appointment'
 
 const PatientAppointmentPage = () => {
   return (

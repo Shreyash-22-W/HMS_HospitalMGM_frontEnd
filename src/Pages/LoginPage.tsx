@@ -3,15 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button, PasswordInput, TextInput } from "@mantine/core";
 import { IconHeartbeat } from "@tabler/icons-react";
 import { useForm } from "@mantine/form";
-import { loginUser } from "../../Service/UserService";
-import {
-  successNotification,
-  errorNotification,
-} from "../../Utility/NotificationUtil";
+
 import { useDispatch } from "react-redux";
-import { setJwt } from "../../Slices/JwtSlice";
-import { setUser } from "../../Slices/UserSlice";
 import { jwtDecode } from "jwt-decode";
+import { errorNotification, successNotification } from "../Utility/NotificationUtil";
+import { loginUser } from "../Service/UserService";
+import { setJwt } from "../Slices/JwtSlice";
+import { setUser } from "../Slices/UserSlice";
 
 const LoginPage = () => {
   const dispatch = useDispatch();

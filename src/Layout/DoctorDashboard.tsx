@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Header from "../Components/Header/Header";
-import Sidebar from "../Doctor/Sidebar/Sidebar";
+import Sidebar from "../Components/Doctor/Sidebar/Sidebar";
+// import Sidebar from "../Doctor/Sidebar/Sidebar";
 
 const DoctorDashboard = () => {
   return (

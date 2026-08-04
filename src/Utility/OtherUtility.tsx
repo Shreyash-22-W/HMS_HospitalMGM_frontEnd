@@ -4,4 +4,9 @@ const arrayToCSV = (arr: string[]) => {
   return arr.join(", ");
 };
 
-export { arrayToCSV };
+const capitalizeFirstLetter = (string: string) => {
+  if (!string) return "";
+  return string.charAt(0).toUpperCase() + string.slice(1).toLowerCase();
+};
+
+export { arrayToCSV, capitalizeFirstLetter };

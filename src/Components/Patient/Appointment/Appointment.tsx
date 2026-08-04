@@ -27,25 +27,24 @@ import {
 } from '@tabler/icons-react';
 
 import { useDisclosure } from '@mantine/hooks';
-import { getDoctorDropdown } from '../../Service/DoctorProfileService';
+import { getDoctorDropdown } from '../../../Service/DoctorProfileService';
 import { DateTimePicker } from '@mantine/dates';
 import { useForm } from '@mantine/form';
-import { appointmentReasons } from '../../Data/DropdownData';
+import { appointmentReasons } from '../../../Data/DropdownData';
 import { useSelector } from 'react-redux';
 
 import {
     cancelAppointment,
     getAppointmentsByPatient,
     scheduleAppointment
-} from '../../Service/AppointmentService';
+} from '../../../Service/AppointmentService';
 
 import {
     errorNotification,
     successNotification
-} from '../../Utility/NotificationUtil';
+} from '../../../Utility/NotificationUtil';
 
-import { formatDateWithTime } from '../../Utility/DateUtility';
-import { modals } from '@mantine/modals';
+import { formatDateWithTime } from '../../../Utility/DateUtility';import { modals } from '@mantine/modals';
 
 import 'primereact/resources/themes/lara-light-blue/theme.css';
 import { Toolbar } from 'primereact/toolbar';

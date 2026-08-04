@@ -1,10 +1,10 @@
 import { Breadcrumbs, Text, Card, Group, Title, Badge, Tabs, Divider } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getAppointmentDetails } from "../../Service/AppointmentService";
 import { IconStethoscope, IconVaccine, IconClipboardHeart } from "@tabler/icons-react";
 import ApReport from "./ApReport";
 import Prescriptions from "./Presciptions";
+import { getAppointmentDetails } from "../../../Service/AppointmentService";
 
 const AppointmentDetails = () => {
     const { id } = useParams<{ id: string }>();

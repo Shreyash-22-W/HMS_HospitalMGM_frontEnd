@@ -14,15 +14,16 @@ import { DateInput } from "@mantine/dates";
 import { IconEdit } from "@tabler/icons-react";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { bloodGroups } from "../../Data/DropdownData";
+import { bloodGroups } from "../../../Data/DropdownData";
 import { useDisclosure } from "@mantine/hooks";
-import { formatDate } from "../../Utility/DateUtility";
+import { formatDate } from "../../../Utility/DateUtility";
 import { useEffect } from "react";
-import { getPatient, updatePatient } from "../../Service/PatientProfileService";
+import { getPatient, updatePatient } from "../../../Service/PatientProfileService";
 import { useForm } from "@mantine/form";
-import { errorNotification, successNotification } from "../../Utility/NotificationUtil";
-import { arrayToCSV } from "../../Utility/OtherUtility";
-import {  bloodGroupLabels } from "../../Data/DropdownData";
+import { errorNotification, successNotification } from "../../../Utility/NotificationUtil";
+
+import { arrayToCSV } from "../../../Utility/OtherUtility";
+import {  bloodGroupLabels } from "../../../Data/DropdownData";
 
 const patient: any = {
   name: "John Doe",

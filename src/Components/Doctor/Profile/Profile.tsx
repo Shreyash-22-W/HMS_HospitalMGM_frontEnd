@@ -18,14 +18,15 @@ import { useSelector } from "react-redux";
 import {
   doctorDepartments,
   doctorSpecializations,
-} from "../../Data/DropdownData";
+} from "../../../Data/DropdownData";
 
 import { useEffect } from "react";
-import { getPatient } from "../../Service/PatientProfileService";
-import { errorNotification, successNotification } from "../../Utility/NotificationUtil";
-import { getDoctor, updateDoctor } from "../../Service/DoctorProfileService";
+// import { getPatient } from "../../../Service/PatientProfileService";
+import{getPatient, updatePatient} from "../../../Service/PatientProfileService";
+import { errorNotification, successNotification } from "../../../Utility/NotificationUtil";
+import { getDoctor, updateDoctor } from "../../../Service/DoctorProfileService";
 import { useForm } from "@mantine/form";
-import { formatDate } from "../../Utility/DateUtility";
+import { formatDate } from "../../../Utility/DateUtility";
 
 const doctor: any = {
   name: "Dr. John Doe",

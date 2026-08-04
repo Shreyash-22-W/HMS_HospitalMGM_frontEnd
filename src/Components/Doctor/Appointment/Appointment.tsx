@@ -22,22 +22,16 @@ import {
 
 import { useSelector } from 'react-redux';
 
-import {
-    cancelAppointment,
-    getAppointmentsByDoctor
-} from '../../Service/AppointmentService';
 
-import {
-    errorNotification,
-    successNotification
-} from '../../Utility/NotificationUtil';
 
-import { formatDateWithTime } from '../../Utility/DateUtility';
-import { modals } from '@mantine/modals';
+ import { modals } from '@mantine/modals';
 
 import 'primereact/resources/themes/lara-light-blue/theme.css';
 import { Toolbar } from 'primereact/toolbar';
 import { useNavigate } from 'react-router-dom';
+import { cancelAppointment, getAppointmentsByDoctor } from '../../../Service/AppointmentService';
+import { errorNotification, successNotification } from '../../../Utility/NotificationUtil';
+import { formatDateWithTime } from '../../../Utility/DateUtility';
 
 interface Country {
     name: string;

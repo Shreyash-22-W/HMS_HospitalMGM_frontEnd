@@ -2,10 +2,8 @@ import React from "react";
 import {
   IconHeartbeat,
   IconLayoutGrid,
-  IconStethoscope,
-  IconMoodHeart,
   IconCalendarCheck,
-  IconVaccine,
+  
   IconUser,
 } from "@tabler/icons-react";
  import { Avatar, Text } from "@mantine/core";

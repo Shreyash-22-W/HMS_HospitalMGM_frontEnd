@@ -3,11 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button, PasswordInput, TextInput, SegmentedControl } from "@mantine/core";
 import { IconHeartbeat } from "@tabler/icons-react";
 import { useForm } from "@mantine/form";
-import { registerUser } from "../../Service/UserService";
-import {
-  errorNotification,
-  successNotification,
-} from "../../Utility/NotificationUtil";
+import { registerUser } from "../Service/UserService";
+import { errorNotification, successNotification } from "../Utility/NotificationUtil";
+// import { registerUser } from "../../Service/UserService";
+// import {
+//   errorNotification,
+//   successNotification,
+// } from "../../Utility/NotificationUtil";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
