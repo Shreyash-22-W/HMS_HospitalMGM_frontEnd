@@ -1,11 +1,11 @@
 import { Button } from '@mantine/core';
-import ProfileMenu from './ProfileMenu';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { removeJwt } from '../../Slices/JwtSlice';
 import { removeUser } from '../../Slices/UserSlice';
 import SideDrawer from '../SideDrawer/SideDrawer';
 import { useMediaQuery } from '@mantine/hooks';
+import ProfileMenu from './Profilemenu';
 
 const Header = () => {
     const dispatch = useDispatch();
