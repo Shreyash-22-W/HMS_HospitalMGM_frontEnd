@@ -1,114 +1,75 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+
 import AdminDashboard from "../Layout/AdminDashboard";
-import Random from "../Components/Random";
-// import LoginPage from "../Components/Pages/LoginPage";
-// import RegisterPage from "../Components/Pages/RegisterPage";
-import PublicRoute from "./PublicRoute";
-import ProtectedRoute from "./ProtectedRoute";
-import PatientDashboard from "../Layout/PatientDashboard";
 import LoginPage from "../Pages/LoginPage";
 import RegisterPage from "../Pages/RegisterPage";
-import DoctorAppointmentPage from "../Pages/Doctor/DoctorAppointmentPage";
-import DoctorDashboard from "../Layout/DoctorDashboard";
-import DoctorAppoinentDetailsPage from "../Pages/Doctor/DoctorAppoinentDetailsPage";
-import DoctorProfilePage from "../Pages/Doctor/DoctorProfilePage";
-import PatientProfilePage from "../Pages/Patient/PatientProfilePage";
-import PatientAppointmentPage from "../Pages/Patient/PatientAppointmentPage";
-import NotFoundPage from "../Pages/Patient/NotFoundPage";
-import Medicine from "../Components/Admin/Medicine/Medicine";
 
+import PublicRoute from "./PublicRoute";
+import ProtectedRoute from "./ProtectedRoute";
+
+import PatientDashboard from "../Layout/PatientDashboard";
+import PatientProfilePage from "../Pages/Patient/PatientProfilePage";
+
+import DoctorDashboard from "../Layout/DoctorDashboard";
+import DoctorProfilePage from "../Pages/Doctor/DoctorProfilePage";
+
+import PatientAppointmentPage from "../Pages/Patient/PatientAppointmentPage";
+
+import DoctorAppointmentPage
+    from "../Pages/Doctor/DoctorAppointmenPage";
+
+import DoctorAppointmentDetailsPage
+    from "../Pages/Doctor/DoctorAppoinentDetailsPage";
+
+import AdminMedicinePage from "../Pages/Admin/AdminMedicinePage";
+import NotFoundPage from "../Pages/NotFoundPage";
+import AdminInventoryPage from "../Pages/Admin/AdminInventoryPage";
+import AdminSalesPage from "../Pages/Admin/AdminSalesPage";
+import AdminPatientPage from "../Pages/Admin/AdminPatientPage";
+import AdminDoctorPage from "../Pages/Admin/AdminDoctorPage";
+import AdminDashboardPage from "../Pages/Admin/AdminDashboardPage";
+
+import DoctorDashboardPage from "../Pages/Doctor/DoctorDashboardPage";
+import PatientDashboardPage from "../Pages/Patient/PatientDashboardPage";
+
+import DoctorPatientPage from "../Pages/Doctor/DoctorPatientPage";
+import DoctorPharmacyPage from "../Pages/Doctor/DoctorPharmacyPage";
+
+import Doctor from "../Components/Admin/Doctors/Doctors";
 
 const AppRoutes = () => {
-  return (
-    <BrowserRouter>
-    <Routes>
-    <Route
-        path="/"
-        element={
-          <PublicRoute>
-                <LoginPage />
-            </PublicRoute>
-        }
-    />
-        
-            <Route
-                path="/login"
-                element={
-                    <PublicRoute>
-                        <LoginPage />
-                    </PublicRoute>
-                }
-            />
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path='/login' element={<PublicRoute><LoginPage /></PublicRoute>} />
+                <Route path='/register' element={<PublicRoute><RegisterPage /></PublicRoute>} />
+                <Route path='/admin' element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>}>
+                    <Route path="dashboard" element={<AdminDashboardPage />} />
+                    <Route path="medicine" element={< AdminMedicinePage />} />
+                    <Route path="inventory" element={<AdminInventoryPage />} />
+                    <Route path="sales" element={<AdminSalesPage />} />
+                    <Route path="patients" element={<AdminPatientPage />} />
+                    <Route path="doctors" element={<AdminDoctorPage />} />
 
-    <Route
-        path="/register"
-        element={
-            <PublicRoute>
-                <RegisterPage />
-            </PublicRoute>
-        }
-    />
+                </Route>
+                <Route path='/doctor' element={<ProtectedRoute><DoctorDashboard /></ProtectedRoute>}>
+                    <Route path="dashboard" element={<DoctorDashboardPage />} />
+                    <Route path="profile" element={<DoctorProfilePage />} />
+                    <Route path="appointments" element={<DoctorAppointmentPage />} />
+                    <Route path="appointments/:id" element={<DoctorAppointmentDetailsPage />} />
+                    <Route path="pharmacy" element={<DoctorPharmacyPage  />} />
+                    <Route path="patients" element={<DoctorPatientPage />} />
+                </Route>
+                <Route path='/patient' element={<ProtectedRoute><PatientDashboard /></ProtectedRoute>}>
+                    <Route path="dashboard" element={<PatientDashboardPage />} />
+                    <Route path="profile" element={<PatientProfilePage />} />
+                    <Route path="appointments" element={<PatientAppointmentPage />} />
+                </Route>
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path='*' element={<NotFoundPage />} />
+            </Routes>
+        </BrowserRouter>
+    )
+}
 
-   <Route
-  path="/admin"
-  element={
-    <ProtectedRoute>
-      <AdminDashboard />
-    </ProtectedRoute>
-  }
->
-  <Route path="dashboard" element={<Random />} />
-  <Route path="medicine" element={<Medicine />} />
-  <Route path="inventory" element={<Random />} />
-  <Route path="sales" element={<Random />} />
-  <Route path="patients" element={<Random />} />
-  <Route path="doctors" element={<Random />} />
-  <Route path="appointments" element={<DoctorAppointmentPage />} />
-</Route>
-
-    
-   <Route
-  path="/doctor"
-  element={
-    <ProtectedRoute>
-      <DoctorDashboard />
-    </ProtectedRoute>
-  }
->
-  <Route path="dashboard" element={<Random />} />
-  <Route path="appointments" element={<DoctorAppointmentPage/>} />
-  <Route path="appointments/:id" element={<DoctorAppoinentDetailsPage/>} />
-
-  <Route path="book" element={<Random />} />
-  <Route path="patients" element={<Random />} />
-  <Route path="pharmacy" element={<Random />} />
-  <Route path="profile" element={<DoctorProfilePage />} />
-</Route>
-
-
-
-    <Route
-        path="/patient"
-        element={
-            <ProtectedRoute>
-                <PatientDashboard />
-            </ProtectedRoute>
-        }
-    >
-        <Route path="dashboard" element={<Random />} />
-        <Route path="profile" element={<PatientProfilePage/>} />
-        <Route path="appointments" element={<PatientAppointmentPage />} />
-        <Route path="book" element={<Random />} />
-    </Route>
- 
-   <Route
-    path="*"
-    element={<NotFoundPage />}
-  /> *
-
-</Routes> 
-    </BrowserRouter>
-  );
-}; 
-
-export default AppRoutes;
+export default AppRoutes

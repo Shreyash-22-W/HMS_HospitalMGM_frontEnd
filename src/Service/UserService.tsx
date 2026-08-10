@@ -19,4 +19,22 @@ const loginUser=async(user:any)=>{
     })
 }
 
-  export {registerUser,loginUser};
+  const getUserProfile = async (id: any) => {
+    return axiosInstance
+        .get('/user/getProfile/' + id)
+        .then((response: any) => response.data)
+        .catch((error: any) => {
+            throw error;
+        });
+};
+
+const getRegistrationCounts = async () => {
+    return axiosInstance
+        .get('/user/getRegistrationCounts')
+        .then((response) => response.data)
+        .catch((error) => {
+            throw error;
+        });
+};
+
+  export {registerUser,loginUser,getUserProfile,getRegistrationCounts };
