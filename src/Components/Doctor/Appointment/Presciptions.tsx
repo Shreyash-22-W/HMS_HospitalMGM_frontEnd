@@ -1,229 +1,765 @@
-import React, { useEffect, useState } from 'react';
-import { DataTable, DataTableFilterMeta } from 'primereact/datatable';
-import { Column } from 'primereact/column';
-import { Tag } from 'primereact/tag';
 import {
-    TextInput,
     ActionIcon,
-    Modal,
     Card,
-    Title,
     Divider,
     Grid,
+    Modal,
+    SegmentedControl,
     Text,
-} from '@mantine/core';
-import { IconSearch, IconEye, IconMedicineSyrup } from '@tabler/icons-react';
-import { useDisclosure } from '@mantine/hooks';
-import { FilterMatchMode } from 'primereact/api';
-import { useNavigate } from 'react-router-dom';
-import { getPrescriptionsByPatientId } from '../../../Service/AppointmentService';
-import { formatDate } from '../../../Utility/DateUtility';
+    TextInput,
+    Title
+} from "@mantine/core";
 
-const Prescriptions = ({ appointment }: { appointment: any }) => {
-    const navigate = useNavigate();
-    const [globalFilterValue, setGlobalFilterValue] = useState<string>('');
-    const [opened, { open, close }] = useDisclosure(false);
-    const [data, setData] = useState<any[]>([]);
-    const [medicineData, setMedicineData] = useState<any[]>([]);
+import {
+    IconDownload,
+    IconEye,
+    IconLayoutGrid,
+    IconMedicineSyrup,
+    IconSearch,
+    IconTable
+} from "@tabler/icons-react";
 
-    const [filters, setFilters] = useState<DataTableFilterMeta>({
-        global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    });
+import { FilterMatchMode } from "primereact/api";
+import { Column } from "primereact/column";
+import {
+    DataTable,
+    DataTableFilterMeta
+} from "primereact/datatable";
 
-    const onGlobalFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        let _filters: any = { ...filters };
-        _filters['global'].value = value;
+import { useEffect, useState } from "react";
+
+import { formatDate } from "../../../Utility/DateUtitlity";
+
+import { useNavigate } from "react-router-dom";
+
+import {
+    useDisclosure,
+    useMediaQuery
+} from "@mantine/hooks";
+
+import { Toolbar } from "primereact/toolbar";
+
+import PresCard from "./PresCard";
+
+import {
+    getPrescriptionsByPatientId,
+    downloadPrescription
+} from "../../../Service/AppointmentService";
+
+
+const Prescriptions = ({ appointment }: any) => {
+
+    const [view, setView] =
+        useState<string>("table");
+
+    const [data, setData] =
+        useState<any[]>([]);
+
+    const matches =
+        useMediaQuery("(max-width: 768px)");
+
+    const [opened, { open, close }] =
+        useDisclosure(false);
+
+    const [medicineData, setMedicineData] =
+        useState<any[]>([]);
+
+    const navigate =
+        useNavigate();
+
+    const [filters, setFilters] =
+        useState<DataTableFilterMeta>({
+            global: {
+                value: null,
+                matchMode: FilterMatchMode.CONTAINS
+            }
+        });
+
+    const [globalFilterValue, setGlobalFilterValue] =
+        useState<string>("");
+
+
+    /*
+     * ==============================
+     * SEARCH
+     * ==============================
+     */
+
+    const onGlobalFilterChange = (
+        e: React.ChangeEvent<HTMLInputElement>
+    ) => {
+
+        const value =
+            e.target.value;
+
+        const _filters: any = {
+            ...filters
+        };
+
+        _filters.global.value =
+            value;
 
         setFilters(_filters);
+
         setGlobalFilterValue(value);
     };
 
-    useEffect(() => {
-        if (!appointment?.patientId) return;
 
-        getPrescriptionsByPatientId(appointment.patientId)
+    /*
+     * ==============================
+     * GET PRESCRIPTIONS
+     * ==============================
+     */
+
+    useEffect(() => {
+
+        if (!appointment?.patientId) {
+            return;
+        }
+
+        console.log(
+            "Getting prescriptions for patient:",
+            appointment.patientId
+        );
+
+        getPrescriptionsByPatientId(
+            appointment.patientId
+        )
             .then((res) => {
-                setData(res);
+
+                console.log(
+                    "Prescriptions Data:",
+                    res
+                );
+
+                setData(res || []);
+
             })
             .catch((err) => {
-                console.error("Error fetching prescriptions:", err);
+
+                console.error(
+                    "Error fetching prescriptions:",
+                    err
+                );
+
+                setData([]);
+
             });
+
     }, [appointment?.patientId]);
 
-    const getSeverity = (status: string) => {
-        switch (status) {
-            case 'CANCELLED':
-                return 'danger';
-            case 'COMPLETED':
-                return 'success';
-            case 'SCHEDULED':
-                return 'info';
-            default:
-                return undefined;
-        }
-    };
 
-    const statusBodyTemplate = (rowData: any) => {
-        return <Tag value={rowData.status} severity={getSeverity(rowData.status)} />;
-    };
+    /*
+     * ==============================
+     * VIEW MEDICINES
+     * ==============================
+     */
 
-    const handleMedicine = (medicine: any[]) => {
-        setMedicineData(medicine ?? []);
+    const handleMedicine = (
+        medicine: any[]
+    ) => {
+
+        console.log(
+            "Selected Medicines:",
+            medicine
+        );
+
+        setMedicineData(
+            medicine || []
+        );
+
         open();
     };
 
-    const actionBodyTemplate = (rowData: any) => {
-        return (
-            <div className="flex gap-2">
-                <ActionIcon
-                    onClick={() =>
-                        navigate("/doctor/appointments/" + rowData.appointmentId)
+
+    /*
+     * ==============================
+     * DOWNLOAD PRESCRIPTION
+     * ==============================
+     */
+
+    const handleDownloadPrescription = async (
+        prescriptionId: any
+    ) => {
+
+        if (!prescriptionId) {
+
+            console.error(
+                "Prescription ID is missing"
+            );
+
+            return;
+        }
+
+        try {
+
+            console.log(
+                "Downloading prescription:",
+                prescriptionId
+            );
+
+            const response =
+                await downloadPrescription(
+                    prescriptionId
+                );
+
+            const blob =
+                new Blob(
+                    [response.data],
+                    {
+                        type: "application/pdf"
                     }
-                >
-                    <IconEye size={20} stroke={1.5} />
-                </ActionIcon>
-                <ActionIcon
-                    color="red"
-                    onClick={() => handleMedicine(rowData.medicines)}
-                >
-                    <IconMedicineSyrup size={20} stroke={1.5} />
-                </ActionIcon>
-            </div>
-        );
+                );
+
+            const url =
+                window.URL.createObjectURL(
+                    blob
+                );
+
+            const link =
+                document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                `prescription-${prescriptionId}.pdf`;
+
+            document.body.appendChild(
+                link
+            );
+
+            link.click();
+
+            document.body.removeChild(
+                link
+            );
+
+            window.URL.revokeObjectURL(
+                url
+            );
+
+        } catch (error: any) {
+
+            console.error(
+                "Error downloading prescription:",
+                error
+            );
+
+        }
     };
 
-    const renderHeader = () => {
+
+    /*
+     * ==============================
+     * TOOLBAR
+     * ==============================
+     */
+
+    const rightToolbarTemplate = () => {
+
         return (
-            <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-2">
+            <div className="md:flex hidden flex-wrap gap-5 justify-end items-center">
+
+                <SegmentedControl
+                    value={view}
+                    color="primary"
+                    size={
+                        matches
+                            ? "xs"
+                            : "md"
+                    }
+                    onChange={setView}
+                    data={[
+                        {
+                            label:
+                                <IconTable />,
+                            value: "table"
+                        },
+                        {
+                            label:
+                                <IconLayoutGrid />,
+                            value: "card"
+                        }
+                    ]}
+                />
+
                 <TextInput
-                    leftSection={<IconSearch />}
+                    className="lg:block hidden"
+                    leftSection={
+                        <IconSearch />
+                    }
                     fw={500}
-                    value={globalFilterValue}
-                    onChange={onGlobalFilterChange}
+                    value={
+                        globalFilterValue
+                    }
+                    onChange={
+                        onGlobalFilterChange
+                    }
                     placeholder="Keyword Search"
                 />
+
             </div>
         );
     };
 
+
+    /*
+     * ==============================
+     * ACTION BUTTONS
+     * ==============================
+     */
+
+    const actionBodyTemplate = (
+        rowData: any
+    ) => {
+
+        return (
+            <div className="flex gap-2">
+
+                {/* VIEW APPOINTMENT */}
+
+                <ActionIcon
+                    onClick={() =>
+                        navigate(
+                            "/doctor/appointments/" +
+                            rowData.appointmentId
+                        )
+                    }
+                    title="View Appointment"
+                >
+
+                    <IconEye
+                        size={20}
+                        stroke={1.5}
+                    />
+
+                </ActionIcon>
+
+
+                {/* VIEW MEDICINES */}
+
+                <ActionIcon
+                    color="red"
+                    onClick={() =>
+                        handleMedicine(
+                            rowData.medicines
+                        )
+                    }
+                    title="View Medicines"
+                >
+
+                    <IconMedicineSyrup
+                        size={20}
+                        stroke={1.5}
+                    />
+
+                </ActionIcon>
+
+
+                {/* DOWNLOAD PRESCRIPTION */}
+
+                <ActionIcon
+                    color="green"
+                    onClick={() =>
+                        handleDownloadPrescription(
+                            rowData.id
+                        )
+                    }
+                    title="Download Prescription"
+                >
+
+                    <IconDownload
+                        size={20}
+                        stroke={1.5}
+                    />
+
+                </ActionIcon>
+
+            </div>
+        );
+    };
+
+
+    /*
+     * ==============================
+     * RETURN
+     * ==============================
+     */
+
     return (
+
         <div>
-            <DataTable
-                header={renderHeader}
-                stripedRows
-                value={data}
-                size="small"
-                paginator
-                rows={10}
-                paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-                rowsPerPageOptions={[10, 25, 50]}
-                dataKey="id"
-                filters={filters}
-                filterDisplay="menu"
-                globalFilterFields={["doctorName", "notes", "status"]}
-                emptyMessage="No prescriptions found."
-                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+
+            <Toolbar
+                className="mb-4 !p-1"
+                end={rightToolbarTemplate}
+            />
+
+
+            {/* ================= TABLE VIEW ================= */}
+
+            {view === "table" && !matches ? (
+
+                <DataTable
+                    stripedRows
+                    value={data}
+                    size="small"
+                    paginator
+                    rows={10}
+
+                    paginatorTemplate="
+                        FirstPageLink
+                        PrevPageLink
+                        PageLinks
+                        NextPageLink
+                        LastPageLink
+                        CurrentPageReport
+                        RowsPerPageDropdown
+                    "
+
+                    rowsPerPageOptions={[
+                        10,
+                        25,
+                        50
+                    ]}
+
+                    dataKey="id"
+
+                    filters={filters}
+
+                    onFilter={(e) =>
+                        setFilters(e.filters)
+                    }
+
+                    filterDisplay="menu"
+
+                    globalFilterFields={[
+                        "doctorName",
+                        "notes"
+                    ]}
+
+                    globalFilter={
+                        globalFilterValue
+                    }
+
+                    emptyMessage={
+                        "No prescription found."
+                    }
+
+                    currentPageReportTemplate="
+                        Showing {first} to {last}
+                        of {totalRecords} entries
+                    "
+                >
+
+                    {/* DOCTOR */}
+
+                    <Column
+                        field="doctorName"
+                        header="Doctor"
+                        sortable
+                    />
+
+
+                    {/* DATE */}
+
+                    <Column
+                        field="prescriptionDate"
+                        header="Prescription Date"
+                        sortable
+                        body={(rowData) =>
+                            formatDate(
+                                rowData.prescriptionDate
+                            )
+                        }
+                    />
+
+
+                    {/* MEDICINE COUNT */}
+
+                    <Column
+                        field="medicine"
+                        header="Medicines"
+                        body={(rowData) =>
+                            rowData.medicines?.length ??
+                            0
+                        }
+                    />
+
+
+                    {/* NOTES */}
+
+                    <Column
+                        field="notes"
+                        header="Notes"
+                        style={{
+                            minWidth:
+                                "14rem"
+                        }}
+                    />
+
+
+                    {/* ACTIONS */}
+
+                    <Column
+                        header="Actions"
+                        headerStyle={{
+                            width: "10rem",
+                            textAlign: "center"
+                        }}
+                        bodyStyle={{
+                            textAlign: "center",
+                            overflow:
+                                "visible"
+                        }}
+                        body={
+                            actionBodyTemplate
+                        }
+                    />
+
+                </DataTable>
+
+            ) : (
+
+                /* ================= CARD VIEW ================= */
+
+                <div className="grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-5">
+
+                    {data?.map(
+                        (prescription) => (
+
+                            <PresCard
+                                key={
+                                    prescription.id
+                                }
+                                handleMedicine={
+                                    handleMedicine
+                                }
+                                {...prescription}
+                            />
+
+                        )
+                    )}
+
+
+                    {data.length === 0 && (
+
+                        <div className="col-span-4 text-center text-gray-500">
+
+                            No prescription found.
+
+                        </div>
+
+                    )}
+
+                </div>
+
+            )}
+
+
+            {/* ================= MEDICINE MODAL ================= */}
+
+            <Modal
+                opened={opened}
+                size="xl"
+                onClose={close}
+                title="Medicines"
+                centered
             >
-                <Column field="doctorName" header="Doctor" sortable />
 
-                <Column
-                    field="prescriptionDate"
-                    header="Prescription Date"
-                    sortable
-                    body={(rowData) => formatDate(rowData.prescriptionDate)}
-                />
+                <div className="grid md:grid-cols-2 grid-cols-1 gap-5">
 
-                <Column
-                    field="medicine"
-                    header="Medicines"
-                    sortable
-                    body={(rowData) => rowData.medicines?.length ?? 0}
-                />
+                    {medicineData?.map(
+                        (
+                            medicine: any,
+                            index: number
+                        ) => (
 
-                <Column
-                    field="notes"
-                    header="Notes"
-                    style={{ minWidth: "14rem" }}
-                />
+                            <Card
+                                key={index}
+                                shadow="md"
+                                radius="md"
+                                padding="lg"
+                                withBorder
+                            >
 
-                <Column
-                    field="status"
-                    header="Status"
-                    sortable
-                    body={statusBodyTemplate}
-                />
+                                <Title
+                                    order={4}
+                                    mb="sm"
+                                >
 
-                <Column
-                    headerStyle={{ width: "5rem", textAlign: "center" }}
-                    bodyStyle={{ textAlign: "center", overflow: "visible" }}
-                    body={actionBodyTemplate}
-                />
-            </DataTable>
+                                    {medicine.name}
 
-            <Modal opened={opened} onClose={close} title="Medicines" centered>
-                {medicineData.length === 0 ? (
-                    <Text color="dimmed" size="sm" mt="md">
-                        No medicines prescribed for this appointment.
+                                    {medicine.type
+                                        ? ` (${medicine.type})`
+                                        : ""
+                                    }
+
+                                </Title>
+
+
+                                <Divider my="sm" />
+
+
+                                <Grid>
+
+                                    <Grid.Col span={6}>
+
+                                        <Text
+                                            size="sm"
+                                            fw={500}
+                                        >
+                                            Dosage:
+                                        </Text>
+
+                                        <Text>
+                                            {medicine.dosage ||
+                                                "N/A"}
+                                        </Text>
+
+                                    </Grid.Col>
+
+
+                                    <Grid.Col span={6}>
+
+                                        <Text
+                                            size="sm"
+                                            fw={500}
+                                        >
+                                            Frequency:
+                                        </Text>
+
+                                        <Text>
+                                            {medicine.frequency ||
+                                                "N/A"}
+                                        </Text>
+
+                                    </Grid.Col>
+
+
+                                    <Grid.Col span={6}>
+
+                                        <Text
+                                            size="sm"
+                                            fw={500}
+                                        >
+                                            Duration:
+                                        </Text>
+
+                                        <Text>
+                                            {medicine.duration !=
+                                                null
+                                                ? `${medicine.duration} days`
+                                                : "N/A"
+                                            }
+                                        </Text>
+
+                                    </Grid.Col>
+
+
+                                    <Grid.Col span={6}>
+
+                                        <Text
+                                            size="sm"
+                                            fw={500}
+                                        >
+                                            Route:
+                                        </Text>
+
+                                        <Text>
+                                            {medicine.route ||
+                                                "N/A"}
+                                        </Text>
+
+                                    </Grid.Col>
+
+
+                                    <Grid.Col span={6}>
+
+                                        <Text
+                                            size="sm"
+                                            fw={500}
+                                        >
+                                            Prescription ID:
+                                        </Text>
+
+                                        <Text>
+                                            {
+                                                medicine.prescriptionId ??
+                                                "N/A"
+                                            }
+                                        </Text>
+
+                                    </Grid.Col>
+
+
+                                    <Grid.Col span={6}>
+
+                                        <Text
+                                            size="sm"
+                                            fw={500}
+                                        >
+                                            Medicine ID:
+                                        </Text>
+
+                                        <Text>
+                                            {
+                                                medicine.medicineId ??
+                                                "N/A"
+                                            }
+                                        </Text>
+
+                                    </Grid.Col>
+
+
+                                    <Grid.Col span={12}>
+
+                                        <Text
+                                            size="sm"
+                                            fw={500}
+                                        >
+                                            Instructions:
+                                        </Text>
+
+                                        <Text>
+                                            {
+                                                medicine.instructions ||
+                                                "N/A"
+                                            }
+                                        </Text>
+
+                                    </Grid.Col>
+
+                                </Grid>
+
+                            </Card>
+
+                        )
+                    )}
+
+                </div>
+
+
+                {medicineData.length === 0 && (
+
+                    <Text
+                        c="dimmed"
+                        size="sm"
+                        mt="md"
+                    >
+
+                        No medicines prescribed
+                        for this appointment.
+
                     </Text>
-                ) : (
-                    medicineData.map((med: any, index: number) => (
-                        <Card
-                            key={med.medicineId ?? index}
-                            shadow="md"
-                            radius="md"
-                            padding="lg"
-                            withBorder
-                            mb="md"
-                        >
-                            <Title order={4} mb="sm">
-                                {med.name} ({med.type})
-                            </Title>
 
-                            <Divider my="sm" />
-
-                            <Grid>
-                                <Grid.Col span={6}>
-                                    <Text size="sm" fw={500}>Dosage</Text>
-                                    <Text>{med.dosage}</Text>
-                                </Grid.Col>
-
-                                <Grid.Col span={6}>
-                                    <Text size="sm" fw={500}>Frequency</Text>
-                                    <Text>{med.frequency}</Text>
-                                </Grid.Col>
-
-                                <Grid.Col span={6}>
-                                    <Text size="sm" fw={500}>Duration</Text>
-                                    <Text>{med.duration} days</Text>
-                                </Grid.Col>
-
-                                <Grid.Col span={6}>
-                                    <Text size="sm" fw={500}>Route</Text>
-                                    <Text>{med.route}</Text>
-                                </Grid.Col>
-
-                                <Grid.Col span={6}>
-                                    <Text size="sm" fw={500}>Prescription ID</Text>
-                                    <Text>{med.prescriptionId}</Text>
-                                </Grid.Col>
-
-                                <Grid.Col span={6}>
-                                    <Text size="sm" fw={500}>Medicine ID</Text>
-                                    <Text>{med.medicineId ?? "N/A"}</Text>
-                                </Grid.Col>
-
-                                <Grid.Col span={12}>
-                                    <Text size="sm" fw={500}>Instructions</Text>
-                                    <Text>{med.instructions}</Text>
-                                </Grid.Col>
-                            </Grid>
-                        </Card>
-                    ))
                 )}
+
             </Modal>
+
         </div>
     );
 };
+
 
 export default Prescriptions;

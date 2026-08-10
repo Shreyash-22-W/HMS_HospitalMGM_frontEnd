@@ -1,7 +1,11 @@
 import React from 'react'
-
-export const AdminInventoryPage = () => {
+ import Inventory from '../../Components/Admin/Inventory/Inventory'
+const AdminInventoryPage = () => {
   return (
-    <div>AdminInventoryPage</div>
+    <div className="p-5">
+      <Inventory />
+    </div>
   )
 }
+
+export default AdminInventoryPage
