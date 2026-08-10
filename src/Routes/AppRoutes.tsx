@@ -28,6 +28,7 @@ import AdminSalesPage from "../Pages/Admin/AdminSalesPage";
 import AdminPatientPage from "../Pages/Admin/AdminPatientPage";
 import AdminDoctorPage from "../Pages/Admin/AdminDoctorPage";
 import AdminDashboardPage from "../Pages/Admin/AdminDashboardPage";
+import AdminAppointmentPage from "../Pages/Admin/AdminAppointmentPage";
 
 import DoctorDashboardPage from "../Pages/Doctor/DoctorDashboardPage";
 import PatientDashboardPage from "../Pages/Patient/PatientDashboardPage";
@@ -50,6 +51,7 @@ const AppRoutes = () => {
                     <Route path="sales" element={<AdminSalesPage />} />
                     <Route path="patients" element={<AdminPatientPage />} />
                     <Route path="doctors" element={<AdminDoctorPage />} />
+                    <Route path="appointments" element={<AdminAppointmentPage />} />
 
                 </Route>
                 <Route path='/doctor' element={<ProtectedRoute><DoctorDashboard /></ProtectedRoute>}>

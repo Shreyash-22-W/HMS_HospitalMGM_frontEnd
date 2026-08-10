@@ -1,31 +1,57 @@
 import { DonutChart } from "@mantine/charts";
 import { diseaseData } from "../../../Data/DashboardData";
-import { countReasonsByPatient } from "../../../Service/AppointmentService";
+import { countAllReasons } from "../../../Service/AppointmentService";
 import { useEffect, useState } from "react";
 import { convertReasonChartData } from "../../../Utility/OtherUtility";
-import { useSelector } from "react-redux";
 
 const DiseaseChart = () => {
     const [data, setData] = useState<any[]>(diseaseData);
-    const user = useSelector((state: any) => state.user);
+
     useEffect(() => {
+        countAllReasons()
+            .then((res) => {
+                console.log("Reason API Response:", res);
 
-        countReasonsByPatient(user.profileId).then((res) => {
-            setData(convertReasonChartData(res));
+                const chartData = convertReasonChartData(res);
 
-        }).catch((err) => {
-            console.log(err);
-        });
-    }, [])
+                console.log("Reason Chart Data:", chartData);
+
+                setData(chartData);
+            })
+            .catch((err) => {
+                console.error("Reason API Error:", err);
+                setData([]);
+            });
+    }, []);
+
     return (
-        <div className="p-3  border rounded-xl bg-green-50 shadow-xl flex flex-col gap-3">
-            <div className="text-xl font-semibold">Reason Distribution</div>
+        <div className="p-3 border rounded-xl bg-green-50 shadow-xl flex flex-col gap-3">
+            
+            <div className="text-xl font-semibold">
+                Reason Distribution 
+            </div>
+
             <div className="flex justify-center">
-                <DonutChart thickness={25} size={200} paddingAngle={10} withLabelsLine labelsType="percent" withLabels data={data} chartLabel="Disease" />
+                {data && data.length > 0 ? (
+                    <DonutChart
+                        thickness={25}
+                        size={200}
+                        paddingAngle={10}
+                        withLabelsLine
+                        labelsType="percent"
+                        withLabels
+                        data={data}
+                        chartLabel="Reason"
+                    />
+                ) : (
+                    <div className="h-[200px] flex items-center justify-center text-gray-500">
+                        No reason data available
+                    </div>
+                )}
             </div>
 
         </div>
-    )
-}
+    );
+};
 
-export default DiseaseChart
+export default DiseaseChart;
