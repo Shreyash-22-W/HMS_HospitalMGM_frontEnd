@@ -6,17 +6,30 @@ import { Tag } from 'primereact/tag';
 import { ActionIcon, Button, LoadingOverlay, Modal, SegmentedControl, Select, Text, Textarea, TextInput } from '@mantine/core';
 import { IconLayoutGrid, IconPlus, IconSearch, IconTable, IconTrash } from '@tabler/icons-react';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
-import { DateTimePicker } from '@mantine/dates';
+import { DatePickerInput } from '@mantine/dates';
 import { useForm } from '@mantine/form';
 import { getDoctorDropdown } from '../../../Service/DoctorProfileService';
 import { getAllPatients } from '../../../Service/PatientProfileService';
 import { appointmentReasons } from '../../../Data/DropdownData';
-import { cancelAppointment, getAllAppointments, scheduleAppointment } from '../../../Service/AppointmentService';
+import { cancelAppointment, getAllAppointments, getAvailableSlots, scheduleAppointment } from '../../../Service/AppointmentService';
 import { errorNotification, successNotification } from '../../../Utility/NotificationUtil';
 import { formatDateWithTime } from '../../../Utility/DateUtitlity';
 import { modals } from '@mantine/modals';
 import 'primereact/resources/themes/lara-light-blue/theme.css';
 import { Toolbar } from 'primereact/toolbar';
+
+
+const formatDateForAPI = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+
+const getDoctorSpecialization = (doctor: any) => {
+    return doctor.specialization || doctor.department || null;
+}
 
 const AdminAppointment = () => {
     const [view, setView] = useState("table");
@@ -27,6 +40,11 @@ const AdminAppointment = () => {
     const [opened, { open, close }] = useDisclosure(false);
     const [loading, setLoading] = useState<boolean>(false);
     const matches = useMediaQuery('(max-width: 768px)');
+
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const [availableSlots, setAvailableSlots] = useState<string[]>([]);
+    const [loadingSlots, setLoadingSlots] = useState<boolean>(false);
+
     const [filters, setFilters] = useState<DataTableFilterMeta>({
         global: { value: null, matchMode: FilterMatchMode.CONTAINS },
         doctorName: { operator: FilterOperator.AND, constraints: [{ value: null, matchMode: FilterMatchMode.STARTS_WITH }] },
@@ -52,14 +70,23 @@ const AdminAppointment = () => {
     useEffect(() => {
         fetchData();
 
-        getDoctorDropdown().then((data) => {
-            setDoctors(data.map((doctor: any) => ({
-                value: "" + doctor.id,
-                label: doctor.name
-            })));
-        }).catch((error) => {
-            console.error("Error fetching doctors:", error);
-        });
+    
+        getDoctorDropdown()
+    .then((data) => {
+        console.log("Doctor API Response:", data);
+
+        setDoctors(
+            data.map((doctor: any) => ({
+                value: doctor.id.toString(),
+                label: doctor.specialization
+                    ? `${doctor.name} (${doctor.specialization})`
+                    : doctor.name,
+            }))
+        );
+    })
+    .catch((error) => {
+        console.error("Error fetching doctors:", error);
+    });
 
         getAllPatients().then((data) => {
             setPatients(data.map((patient: any) => ({
@@ -91,30 +118,96 @@ const AdminAppointment = () => {
         initialValues: {
             doctorId: '',
             patientId: '',
-            appointmentTime: new Date(),
+            appointmentTime: '',
             reason: '',
             notes: ""
         },
         validate: {
             doctorId: (value: string) => !value ? 'Doctor is required' : undefined,
             patientId: (value: string) => !value ? 'Patient is required' : undefined,
-            appointmentTime: (value: Date) => !value ? 'Appointment time is required' : undefined,
+            appointmentTime: (value: string) => !value ? 'Please select a time slot' : undefined,
             reason: (value: string) => !value ? 'Reason for appointment is required' : undefined,
         },
     });
 
-    const handleSubmit = (values: any) => {
+    // Fetch available slots whenever doctor or date changes
+    useEffect(() => {
+        const doctorId = form.values.doctorId;
+
+        if (!doctorId || !selectedDate) {
+            setAvailableSlots([]);
+            return;
+        }
+
+        const dateStr = formatDateForAPI(selectedDate);
+
+        setLoadingSlots(true);
+        form.setFieldValue('appointmentTime', '');
+
+        getAvailableSlots(doctorId, dateStr).then((slots: string[]) => {
+            setAvailableSlots(slots);
+        }).catch((error) => {
+            console.error("Error fetching available slots:", error);
+            setAvailableSlots([]);
+        }).finally(() => {
+            setLoadingSlots(false);
+        });
+    }, [form.values.doctorId, selectedDate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const handleSubmit = async (values: any) => {
+        if (!selectedDate) {
+            return;
+        }
+
         setLoading(true);
-        scheduleAppointment(values).then(() => {
+
+        try {
+            // Re-fetch the latest slots right before submitting, to catch any
+            // booking that happened elsewhere while this modal was open.
+            const freshSlots: string[] = await getAvailableSlots(
+                values.doctorId,
+                formatDateForAPI(selectedDate)
+            );
+
+            setAvailableSlots(freshSlots);
+
+            if (!freshSlots.includes(values.appointmentTime)) {
+                errorNotification("This slot was just booked by someone else. Please pick another.");
+                form.setFieldValue('appointmentTime', '');
+                return;
+            }
+
+            await scheduleAppointment(values);
+
             close();
             form.reset();
+            setSelectedDate(null);
+            setAvailableSlots([]);
             fetchData();
             successNotification("Appointment scheduled successfully");
-        }).catch((error) => {
-            errorNotification(error.response?.data?.errorMessage || "Failed to schedule appointment");
-        }).finally(() => {
+
+        } catch (error: any) {
+            const errorMessage = error.response?.data?.errorMessage;
+
+            if (errorMessage === "SLOT_ALREADY_BOOKED") {
+                errorNotification("This slot was just booked by someone else. Please pick another.");
+                if (form.values.doctorId && selectedDate) {
+                    getAvailableSlots(form.values.doctorId, formatDateForAPI(selectedDate))
+                        .then((slots: string[]) => setAvailableSlots(slots));
+                }
+            } else {
+                errorNotification(errorMessage || "Failed to schedule appointment");
+            }
+        } finally {
             setLoading(false);
-        });
+        }
+    }
+
+    const handleCloseModal = () => {
+        close();
+        form.reset();
+        setSelectedDate(null);
+        setAvailableSlots([]);
     }
 
     const statusBodyTemplate = (rowData: any) => {
@@ -204,6 +297,10 @@ const AdminAppointment = () => {
         return true;
     });
 
+    const formatSlotLabel = (isoString: string) => {
+        return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
     return (
         <div className="card">
             <Toolbar className="mb-4 md:p-3 p-1" start={leftToolbarTemplate} center={centerToolbarTemplate} end={rightToolbarTemplate}></Toolbar>
@@ -221,12 +318,58 @@ const AdminAppointment = () => {
                 <Column headerStyle={{ width: '5rem', textAlign: 'center' }} bodyStyle={{ textAlign: 'center', overflow: 'visible' }} body={actionBodyTemplate} />
             </DataTable>
 
-            <Modal opened={opened} size="lg" onClose={close} title={<div className='text-xl font-semibold text-primary-500'>Schedule Appointment</div>} centered>
+            <Modal opened={opened} size="lg" onClose={handleCloseModal} title={<div className='text-xl font-semibold text-primary-500'>Schedule Appointment</div>} centered>
                 <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />
                 <form onSubmit={form.onSubmit(handleSubmit)} className='grid grid-cols-1 gap-5'>
                     <Select {...form.getInputProps("patientId")} withAsterisk data={patients} label="Patient" placeholder='Select Patient' />
-                    <Select {...form.getInputProps("doctorId")} withAsterisk data={doctors} label="Doctor" placeholder='Select Doctor' />
-                    <DateTimePicker minDate={new Date()} {...form.getInputProps("appointmentTime")} withAsterisk label="Appointment Time" placeholder="Pick date and time" />
+                    {/* <Select {...form.getInputProps("doctorId")} withAsterisk data={doctors} label="Doctor" placeholder='Select Doctor' /> */}
+                    <Select
+    {...form.getInputProps("doctorId")}
+    withAsterisk
+    data={doctors}
+    label="Doctor"
+    placeholder="Select Doctor"
+/>
+
+                    <DatePickerInput
+                        minDate={new Date()}
+                        value={selectedDate}
+                        onChange={setSelectedDate}
+                        withAsterisk
+                        label="Appointment Date"
+                        placeholder="Pick a date"
+                        disabled={!form.values.doctorId}
+                    />
+
+                    {selectedDate && (
+                        <div>
+                            <Text size="sm" fw={500} mb="xs">Available Slots</Text>
+
+                            {loadingSlots ? (
+                                <Text size="sm" c="dimmed">Loading slots...</Text>
+                            ) : availableSlots.length === 0 ? (
+                                <Text size="sm" c="dimmed">No slots available for this date. Please pick another date.</Text>
+                            ) : (
+                                <div className="flex flex-wrap gap-2">
+                                    {availableSlots.map((slot) => (
+                                        <Button
+                                            key={slot}
+                                            size="xs"
+                                            variant={form.values.appointmentTime === slot ? "filled" : "outline"}
+                                            onClick={() => form.setFieldValue('appointmentTime', slot)}
+                                        >
+                                            {formatSlotLabel(slot)}
+                                        </Button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {form.errors.appointmentTime && (
+                                <Text size="xs" c="red" mt={4}>{form.errors.appointmentTime}</Text>
+                            )}
+                        </div>
+                    )}
+
                     <Select {...form.getInputProps("reason")} data={appointmentReasons} withAsterisk label="Reason for Appointment" placeholder="Enter reason for appointment" />
                     <Textarea {...form.getInputProps("notes")} label="Additional Notes" placeholder="Enter any additional notes" />
                     <Button type="submit" variant="filled" fullWidth loading={loading}>Submit</Button>
