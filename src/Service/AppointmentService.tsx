@@ -124,7 +124,13 @@ const getAllAppointments = async () => {
         .catch((error: any) => { throw error; })
 }
 
+const getAvailableSlots = async (doctorId: any, date: string) => {
+    return axiosInstance.get(`/appointment/getAvailableSlots?doctorId=${doctorId}&date=${date}`)
+        .then((response: any) => response.data)
+        .catch((error: any) => { throw error; })
+}
 
 
 
-export { scheduleAppointment, cancelAppointment, getAppointment, getAppointmentDetails, getAppointmentsByPatient, getAppointmentsByDoctor, createAppointmentReport, isReportExists, getReportsByPatientId, getPrescriptionsByPatientId, getAllPrescriptions, getMedicinesByPrescriptionId, countAppointmentsByPatient, countAppointmentsByDoctor, countAllAppointments, countReasonsByPatient, countReasonsByDoctor, countAllReasons, getMedicinesConsumedByPatient, getTodaysAppointments, downloadPrescription, getAllAppointments };
+
+export { scheduleAppointment, cancelAppointment, getAppointment, getAppointmentDetails, getAppointmentsByPatient, getAppointmentsByDoctor, createAppointmentReport, isReportExists, getReportsByPatientId, getPrescriptionsByPatientId, getAllPrescriptions, getMedicinesByPrescriptionId, countAppointmentsByPatient, countAppointmentsByDoctor, countAllAppointments, countReasonsByPatient, countReasonsByDoctor, countAllReasons, getMedicinesConsumedByPatient, getTodaysAppointments, downloadPrescription, getAllAppointments, getAvailableSlots  };
