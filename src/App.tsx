@@ -3,6 +3,7 @@ import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import '@mantine/dates/styles.css';
 import "@mantine/spotlight/styles.css";
+
 import { MantineProvider, createTheme } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { ModalsProvider } from '@mantine/modals';
@@ -14,7 +15,9 @@ import Store from './Store';
 
 const theme = createTheme({
   focusRing: 'never',
+
   fontFamily: 'Poppins, sans-serif',
+
   headings: {
     fontFamily: 'Merriweather, serif',
   },
@@ -66,7 +69,9 @@ function App() {
         <ModalsProvider>
           <PrimeReactProvider>
             <Notifications position="top-center" />
+
             <AppRoutes />
+
           </PrimeReactProvider>
         </ModalsProvider>
       </MantineProvider>
